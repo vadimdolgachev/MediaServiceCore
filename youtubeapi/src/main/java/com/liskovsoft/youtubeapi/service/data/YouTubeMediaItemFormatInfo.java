@@ -49,6 +49,8 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
     private String mStoryboardSpec;
     private boolean mIsUnplayable;
     private String mPlayabilityStatus;
+    private boolean mIsAgeRestricted;
+    private final long mCreatedTimeMs;
     private String mStartTimestamp;
     private String mUploadDate;
     private long mStartTimeMs;
@@ -66,7 +68,7 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
     private static final Pattern durationPattern2 = Pattern.compile("/dur/([^/]*)");
 
     private YouTubeMediaItemFormatInfo() {
-        
+
     }
 
     public static YouTubeMediaItemFormatInfo from(VideoInfo videoInfo) {
@@ -127,6 +129,7 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
         formatInfo.mStartTimeMs = videoInfo.getStartTimeMs();
         formatInfo.mStartSegmentNum = videoInfo.getStartSegmentNum();
         formatInfo.mSegmentDurationUs = videoInfo.getSegmentDurationUs();
+        formatInfo.mIsAgeRestricted = videoInfo.isAgeRestricted();
         formatInfo.mHasExtendedHlsFormats = videoInfo.hasExtendedHlsFormats();
         formatInfo.mLoudnessDb = videoInfo.getLoudnessDb();
         formatInfo.mPaidContentText = videoInfo.getPaidContentText();
@@ -224,7 +227,7 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
     public boolean containsDashFormats() {
         return mContainsAdaptiveVideoFormats && mAdaptiveFormats.get(0).getFormatType() == MediaFormat.FORMAT_TYPE_DASH;
     }
-    
+
     private boolean containsAdaptiveVideoFormats() {
         return mContainsAdaptiveVideoFormats;
     }
@@ -392,6 +395,11 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
     @Override
     public String getPaidContentText() {
         return mPaidContentText;
+    }
+
+    @Override
+    public boolean isAgeRestricted() {
+        return mIsAgeRestricted;
     }
 
     public String getEventId() {

@@ -25,10 +25,21 @@ import io.reactivex.disposables.Disposable;
 public class YouTubeServiceManager implements ServiceManager {
     private static final String TAG = YouTubeServiceManager.class.getSimpleName();
     private static YouTubeServiceManager sInstance;
+    private final YouTubeSignInService mSignInManager;
+    private final ContentService mMediaGroupManager;
+    private final MediaItemService mMediaItemManager;
+    private final YouTubeLiveChatService mLiveChatService;
+    //private final YouTubeCommentsService mCommentsService;
     private Disposable mRefreshCoreDataAction;
 
     private YouTubeServiceManager() {
         Log.d(TAG, "Starting...");
+
+        mSignInManager = YouTubeSignInService.instance();
+        mMediaGroupManager = YouTubeContentService.instance();
+        mMediaItemManager = YouTubeMediaItemService.instance();
+        mLiveChatService = YouTubeLiveChatService.instance();
+        //mCommentsService = YouTubeCommentsService.instance();
     }
 
     public static ServiceManager instance() {
@@ -46,7 +57,7 @@ public class YouTubeServiceManager implements ServiceManager {
 
     @Override
     public RemoteControlService getRemoteControlService() {
-        return getYouTubeRemoteControlService();
+        return null;
     }
 
     @Override

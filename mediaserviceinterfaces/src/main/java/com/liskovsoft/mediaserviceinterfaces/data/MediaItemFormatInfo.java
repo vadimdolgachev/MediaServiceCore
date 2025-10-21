@@ -57,4 +57,5 @@ public interface MediaItemFormatInfo {
      */
     int getSegmentDurationUs();
     String getPaidContentText();
+    boolean isAgeRestricted();
 }
