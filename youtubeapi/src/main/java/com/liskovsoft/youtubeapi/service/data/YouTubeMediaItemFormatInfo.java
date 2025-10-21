@@ -68,7 +68,7 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
     private static final Pattern durationPattern2 = Pattern.compile("/dur/([^/]*)");
 
     private YouTubeMediaItemFormatInfo() {
-
+        mCreatedTimeMs = System.currentTimeMillis();
     }
 
     public static YouTubeMediaItemFormatInfo from(VideoInfo videoInfo) {

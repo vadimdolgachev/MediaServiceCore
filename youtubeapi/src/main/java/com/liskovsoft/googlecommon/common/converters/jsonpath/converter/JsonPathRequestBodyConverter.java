@@ -1,7 +1,7 @@
 package com.liskovsoft.googlecommon.common.converters.jsonpath.converter;
 
 import android.util.Log;
-import com.liskovsoft.googlecommon.BuildConfig;
+import com.liskovsoft.youtubeapi.BuildConfig;
 import com.liskovsoft.googlecommon.common.converters.jsonpath.typeadapter.JsonPathTypeAdapter;
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
