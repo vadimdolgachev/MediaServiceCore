@@ -1,6 +1,6 @@
 package com.liskovsoft.youtubeapi.next.v2.gen
 
-import com.liskovsoft.youtubeapi.browse.v2.gen.GridRenderer
+import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper
 import com.liskovsoft.youtubeapi.browse.v2.gen.PlaylistVideoListRenderer
 import com.liskovsoft.youtubeapi.browse.v2.gen.Shelf
 import com.liskovsoft.youtubeapi.browse.v2.gen.getItems
@@ -53,21 +53,35 @@ internal fun WatchNextResult.getChapters() = getPlayerOverlays()?.decoratedPlaye
         ?.firstNotNullOfOrNull { it?.payload?.macroMarkersListEntity?.markersList?.takeIf { it.markerType == MARKER_TYPE_CHAPTERS }?.markers }
 internal fun WatchNextResult.getCommentPanel() = engagementPanels?.firstOrNull { it?.isCommentsSection() == true }
 internal fun WatchNextResult.getDescriptionPanel() = engagementPanels?.firstOrNull { it?.isDescriptionSection() == true }
+internal fun WatchNextResult.getCollaboratorPanel() = engagementPanels?.firstOrNull { it?.isCollaboratorSection() == true }
 internal fun WatchNextResult.isEmpty(): Boolean = getSuggestedSections()?.isEmpty() ?: true
 private fun WatchNextResult.getAutoplaySet() = getWatchNextResults()?.autoplay?.autoplay?.sets?.getOrNull(0)
 
+///////
+
 internal fun WatchNextResultContinuation.isEmpty(): Boolean = getItems() == null
-internal fun WatchNextResultContinuation.getItems(): List<ItemWrapper?>? = getContinuation()?.let { it.items ?: it.contents } ?:
-    getSectionContinuation()?.contents?.flatMap { it?.getItems() ?: emptyList() }
-internal fun WatchNextResultContinuation.getNextPageKey(): String? = getContinuation()?.continuations?.getContinuationKey() ?:
-    getSectionContinuation()?.continuations?.getContinuationKey()
-internal fun WatchNextResultContinuation.getShelves(): List<Shelf?>? = getSectionContinuation()?.contents
-private fun WatchNextResultContinuation.getContinuation() = continuationContents?.horizontalListContinuation
+internal fun WatchNextResultContinuation.getItems(): List<ItemWrapper?>? = getGridContinuation()?.getItems()
+    ?: getSectionContinuation()?.getItems()
+internal fun WatchNextResultContinuation.getContinuationToken(): String? = getGridContinuation()?.getContinuationToken()
+    ?: getSectionContinuation()?.getContinuationToken()
+internal fun WatchNextResultContinuation.getShelves(): List<Shelf?>? = getSectionContinuation()?.getShelves()
+private fun WatchNextResultContinuation.getGridContinuation() = continuationContents?.horizontalListContinuation
     ?: continuationContents?.gridContinuation
     ?: continuationContents?.playlistVideoListContinuation
     ?: continuationContents?.tvSurfaceContentContinuation?.content?.gridRenderer
 private fun WatchNextResultContinuation.getSectionContinuation() = continuationContents?.sectionListContinuation
     ?: continuationContents?.tvSurfaceContentContinuation?.content?.sectionListRenderer
+
+///////
+
+internal fun SectionListContinuation.getItems(): List<ItemWrapper?>? = getShelves()?.flatMap { it?.getItems() ?: emptyList() }
+internal fun SectionListContinuation.getContinuationToken(): String? = continuations?.getContinuationToken()
+internal fun SectionListContinuation.getShelves(): List<Shelf?>? = contents
+
+///////
+
+internal fun GridContinuationWrapper.getItems(): List<ItemWrapper?>? = items ?: contents
+internal fun GridContinuationWrapper.getContinuationToken(): String? = continuations?.getContinuationToken()
 
 ///////
 
@@ -112,18 +126,14 @@ private fun ButtonStateItem.getButton(type: String) = buttons?.firstOrNull { it?
 internal fun ShelfRenderer.getTitle() = title?.getText() ?: getShelf()?.title?.getText() ?: getShelf()?.avatarLockup?.avatarLockupRenderer?.title?.getText()
 internal fun ShelfRenderer.getItemWrappers() =
     content?.let { it.horizontalListRenderer?.items ?: it.expandedShelfContentsRenderer?.items ?: it.gridRenderer?.items }
-internal fun ShelfRenderer.getNextPageKey() = content?.horizontalListRenderer?.continuations?.getContinuationKey()
+internal fun ShelfRenderer.getContinuationToken() = content?.horizontalListRenderer?.continuations?.getContinuationToken()
 internal fun ShelfRenderer.getChipItems() = headerRenderer?.chipCloudRenderer?.chips
 internal fun ShelfRenderer.containsShorts() = tvhtml5ShelfRendererType == TVHTML5_SHELF_RENDERER_TYPE_SHORTS
 private fun ShelfRenderer.getShelf() = headerRenderer?.shelfHeaderRenderer
 
 ///////
 
-internal fun GridRenderer.getNextPageKey() = continuations?.firstOrNull()?.getContinuationKey() ?: items?.lastOrNull()?.getContinuationToken()
-
-///////
-
-internal fun PlaylistVideoListRenderer.getNextPageKey() = continuations?.firstOrNull()?.getContinuationKey() ?: contents?.lastOrNull()?.getContinuationToken()
+internal fun PlaylistVideoListRenderer.getContinuationToken() = continuations?.firstOrNull()?.getContinuationToken() ?: contents?.lastOrNull()?.getContinuationToken()
 
 ////////
 
@@ -172,20 +182,20 @@ internal fun Marker.getThumbnailUrl(): String? = thumbnailDetails?.getOptimalRes
 
 ///////
 
-internal fun ContinuationItem.getContinuationKey(): String? =
+internal fun ContinuationItem.getContinuationToken(): String? =
     nextContinuationData?.continuation ?: nextRadioContinuationData?.continuation ?: reloadContinuationData?.continuation
 internal fun ContinuationItem.getLabel(): String? = nextContinuationData?.label?.getText()
 
-//internal fun List<ContinuationItem?>.getContinuationKey(): String? = firstOrNull()?.getContinuationKey()
-internal fun List<ContinuationItem?>.getContinuationKey(): String? = firstNotNullOfOrNull { it?.getContinuationKey() }
+internal fun List<ContinuationItem?>.getContinuationToken(): String? = firstNotNullOfOrNull { it?.getContinuationToken() }
 
 ///////
 
-internal fun EngagementPanel.getTopCommentsToken(): String? = getSubMenuItems()?.getOrNull(0)?.continuation?.getContinuationKey() ?:
-    getSections()?.firstNotNullOfOrNull { it?.itemSectionRenderer?.continuations?.getContinuationKey() }
-internal fun EngagementPanel.getNewCommentsToken(): String? = getSubMenuItems()?.getOrNull(1)?.continuation?.getContinuationKey()
+internal fun EngagementPanel.getTopCommentsToken(): String? = getSubMenuItems()?.getOrNull(0)?.continuation?.getContinuationToken() ?:
+    getSections()?.firstNotNullOfOrNull { it?.itemSectionRenderer?.continuations?.getContinuationToken() }
+internal fun EngagementPanel.getNewCommentsToken(): String? = getSubMenuItems()?.getOrNull(1)?.continuation?.getContinuationToken()
 internal fun EngagementPanel.isCommentsSection(): Boolean = engagementPanelSectionListRenderer?.panelIdentifier == "comment-item-section"
 internal fun EngagementPanel.isDescriptionSection(): Boolean = engagementPanelSectionListRenderer?.panelIdentifier == "video-description-ep-identifier"
+internal fun EngagementPanel.isCollaboratorSection(): Boolean = engagementPanelSectionListRenderer?.identifier?.tag?.startsWith("channel-actions-panel-") ?: false
 internal fun EngagementPanel.getTitle(): String? = getDescriptionHeader()?.title?.getText()
 internal fun EngagementPanel.getChannelName(): String? = getDescriptionHeader()?.channel?.getText()
 internal fun EngagementPanel.getViews(): String? = getDescriptionHeader()?.views?.getText()
@@ -193,6 +203,8 @@ internal fun EngagementPanel.getPublishDate(): String? = getDescriptionHeader()?
 internal fun EngagementPanel.getBrowseId(): String? = getDescriptionHeader()?.channelNavigationEndpoint?.getBrowseId()
 internal fun EngagementPanel.getLikeCount(): String? = getDescriptionHeader()?.factoid?.firstOrNull()?.getValue()
 internal fun EngagementPanel.getDescriptionText(): String? = getDescriptionBody()?.descriptionBodyText?.getText()
+internal fun EngagementPanel.getThumbnails(): ThumbnailItem? = getHeader()?.image
+internal fun EngagementPanel.getSubscribersCount(): String? = getHeader()?.subtitle?.getText()?.split(YouTubeHelper.TEXT_DELIM_ALT)?.last()
 private fun EngagementPanel.getDescriptionHeader(): VideoDescriptionHeaderRenderer? =
     getDescriptionItems()?.firstNotNullOfOrNull { it?.videoDescriptionHeaderRenderer }
 private fun EngagementPanel.getDescriptionBody(): ExpandableVideoDescriptionBodyRenderer? =
@@ -201,6 +213,7 @@ private fun EngagementPanel.getSections() = engagementPanelSectionListRenderer?.
 private fun EngagementPanel.getSubMenuItems() =
     engagementPanelSectionListRenderer?.header?.engagementPanelTitleHeaderRenderer?.menu?.sortFilterSubMenuRenderer?.subMenuItems
 private fun EngagementPanel.getDescriptionItems() = engagementPanelSectionListRenderer?.content?.structuredDescriptionContentRenderer?.items
+private fun EngagementPanel.getHeader() = engagementPanelSectionListRenderer?.header?.overlayPanelHeaderRenderer
 
 ///////
 

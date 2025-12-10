@@ -9,6 +9,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.youtubeapi.app.AppService;
 import com.liskovsoft.youtubeapi.app.PoTokenGate;
+import com.liskovsoft.youtubeapi.common.helpers.AppClient;
 import com.liskovsoft.youtubeapi.formatbuilders.hlsbuilder.YouTubeUrlListBuilder;
 import com.liskovsoft.youtubeapi.formatbuilders.mpdbuilder.YouTubeMPDBuilder;
 import com.liskovsoft.youtubeapi.formatbuilders.storyboard.YouTubeStoryParser;
@@ -59,11 +60,15 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
     private boolean mHasExtendedHlsFormats;
     private float mLoudnessDb;
     private boolean mContainsAdaptiveVideoFormats;
-    private boolean mIsAnonymous;
+    private boolean mIsAuth;
     private boolean mIsSynced;
-    private boolean mIsBotCheckError;
+    private boolean mIsUnknownError;
     private String mPaidContentText;
     private String mClickTrackingParams;
+    private String mVideoPlaybackUstreamerConfig;
+    private String mServerAbrStreamingUrl;
+    private String mPoToken;
+    private AppClient mClient;
     private static final Pattern durationPattern1 = Pattern.compile("dur=([^&]*)");
     private static final Pattern durationPattern2 = Pattern.compile("/dur/([^/]*)");
 
@@ -120,8 +125,8 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
         // END Tracking params
         formatInfo.mStoryboardSpec = videoInfo.getStoryboardSpec();
         formatInfo.mIsUnplayable = videoInfo.isUnplayable();
-        formatInfo.mIsAnonymous = videoInfo.isAnonymous();
-        formatInfo.mIsBotCheckError = videoInfo.isUnknownRestricted();
+        formatInfo.mIsAuth = videoInfo.isAuth();
+        formatInfo.mIsUnknownError = videoInfo.isUnknownRestricted();
         formatInfo.mPlayabilityStatus = videoInfo.getPlayabilityStatus();
         formatInfo.mIsStreamSeekable = videoInfo.isHfr() || videoInfo.isStreamSeekable();
         formatInfo.mStartTimestamp = videoInfo.getStartTimestamp();
@@ -133,6 +138,10 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
         formatInfo.mHasExtendedHlsFormats = videoInfo.hasExtendedHlsFormats();
         formatInfo.mLoudnessDb = videoInfo.getLoudnessDb();
         formatInfo.mPaidContentText = videoInfo.getPaidContentText();
+        formatInfo.mVideoPlaybackUstreamerConfig = videoInfo.getVideoPlaybackUstreamerConfig();
+        formatInfo.mServerAbrStreamingUrl = videoInfo.getServerAbrStreamingUrl();
+        formatInfo.mPoToken = videoInfo.getPoToken();
+        formatInfo.mClient = videoInfo.getClient();
 
         List<CaptionTrack> captionTracks = videoInfo.getCaptionTracks();
 
@@ -227,7 +236,7 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
     public boolean containsDashFormats() {
         return mContainsAdaptiveVideoFormats && mAdaptiveFormats.get(0).getFormatType() == MediaFormat.FORMAT_TYPE_DASH;
     }
-
+    
     private boolean containsAdaptiveVideoFormats() {
         return mContainsAdaptiveVideoFormats;
     }
@@ -344,8 +353,8 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
         return mIsUnplayable;
     }
 
-    public boolean isAnonymous() {
-        return mIsAnonymous;
+    public boolean isAuth() {
+        return mIsAuth;
     }
 
     public boolean isSynced() {
@@ -353,8 +362,8 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
     }
 
     @Override
-    public boolean isBotCheckError() {
-        return mIsBotCheckError;
+    public boolean isUnknownError() {
+        return mIsUnknownError;
     }
 
     @Override
@@ -400,6 +409,26 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
     @Override
     public boolean isAgeRestricted() {
         return mIsAgeRestricted;
+    }
+
+    @Override
+    public String getVideoPlaybackUstreamerConfig() {
+        return mVideoPlaybackUstreamerConfig;
+    }
+
+    @Override
+    public String getServerAbrStreamingUrl() {
+        return mServerAbrStreamingUrl;
+    }
+
+    @Override
+    public String getPoToken() {
+        return mPoToken;
+    }
+
+    @Override
+    public ClientInfo getClientInfo() {
+        return mClient;
     }
 
     public String getEventId() {
@@ -449,7 +478,7 @@ public class YouTubeMediaItemFormatInfo implements MediaItemFormatInfo {
         mEventId = formatInfo.getEventId();
         mVisitorMonitoringData = formatInfo.getVisitorMonitoringData();
         mOfParam = formatInfo.getOfParam();
-        mIsAnonymous = formatInfo.isAnonymous();
+        mIsAuth = formatInfo.isAuth();
     }
 
     /**

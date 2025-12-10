@@ -34,7 +34,7 @@ public interface MediaItemFormatInfo {
     List<String> createUrlList();
     MediaItemStoryboard createStoryboard();
     boolean isUnplayable();
-    boolean isBotCheckError();
+    boolean isUnknownError();
     String getPlayabilityStatus();
     boolean isStreamSeekable();
     /**
@@ -58,4 +58,13 @@ public interface MediaItemFormatInfo {
     int getSegmentDurationUs();
     String getPaidContentText();
     boolean isAgeRestricted();
+    String getVideoPlaybackUstreamerConfig();
+    String getServerAbrStreamingUrl();
+    String getPoToken();
+    ClientInfo getClientInfo();
+
+    interface ClientInfo {
+        String getClientName();
+        String getClientVersion();
+    }
 }

@@ -30,8 +30,6 @@ internal class PlayerDataExtractor(val playerUrl: String) {
     }
 
     init {
-        V8ChallengeProvider.warmup()
-
         // Get the code from the cache
         restoreAllData()
         checkSigData()
@@ -157,6 +155,7 @@ internal class PlayerDataExtractor(val playerUrl: String) {
 
     private fun checkSigData() {
         if (nFuncCode && sFuncCode) {
+            V8ChallengeProvider.warmup() // enable hot start
             return
         }
 

@@ -14,6 +14,7 @@ import retrofit2.Call;
 
 public class TrackingService {
     private static final String TAG = TrackingService.class.getSimpleName();
+    private static final int START_THRESHOLD_SEC = 3 * 60;
     private static TrackingService sInstance;
     private final TrackingApi mTrackingApi;
     private Pair<String, Float> mPosition;
@@ -53,19 +54,22 @@ public class TrackingService {
     private void updateWatchTimeFull(String videoId, float lengthSec, float oldPositionSec, float positionSec, String clientPlaybackNonce,
                                  String eventId, String visitorMonitoringData, String ofParam) {
         // Mark video as full watched if less than couple minutes remains
-        boolean isVideoAlmostWatched = lengthSec - positionSec < 3 * 60;
+        boolean isVideoAlmostWatched = lengthSec - positionSec < getEndThresholdSec(lengthSec);
+        //boolean previouslyAlmostWatched = previouslyAlmostWatched(videoId, lengthSec);
+        //
+        //if (isVideoAlmostWatched && previouslyAlmostWatched) {
+        //    return;
+        //}
+
+        //if (isVideoAlmostWatched) {
+        //    createWatchRecordShort(videoId, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam);
+        //    updateWatchTimeShort(videoId, lengthSec, lengthSec, lengthSec, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam);
+        //    return;
+        //}
 
         if (isVideoAlmostWatched) {
             positionSec = lengthSec;
         }
-
-        //if (isVideoAlmostWatched) {
-        //    if (needNewRecord(videoId)) {
-        //        createWatchRecordShort(videoId, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam);
-        //    }
-        //    updateWatchTimeShort(videoId, lengthSec, lengthSec, lengthSec, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam);
-        //    return;
-        //}
 
         if (needNewRecord(videoId)) {
             createWatchRecordLong(videoId, lengthSec, oldPositionSec, clientPlaybackNonce, eventId, visitorMonitoringData, ofParam);
@@ -139,10 +143,22 @@ public class TrackingService {
     }
 
     private boolean needNewRecord(String videoId) {
-        return mPosition == null || !Helpers.equals(mPosition.first, videoId);
+        return !containsRecord(videoId);
     }
 
     private float getOldPositionSec(String videoId, float positionSec) {
-        return mPosition != null && Helpers.equals(mPosition.first, videoId) ? mPosition.second : positionSec < 3 * 60 ? 0 : positionSec;
+        return containsRecord(videoId) ? mPosition.second : positionSec < START_THRESHOLD_SEC ? 0 : positionSec;
+    }
+
+    private boolean previouslyAlmostWatched(String videoId, float lengthSec) {
+        return containsRecord(videoId) && lengthSec - mPosition.second < getEndThresholdSec(lengthSec);
+    }
+
+    private boolean containsRecord(String videoId) {
+        return mPosition != null && Helpers.equals(mPosition.first, videoId);
+    }
+
+    private float getEndThresholdSec(float lengthSec) {
+        return lengthSec * 0.05f;
     }
 }

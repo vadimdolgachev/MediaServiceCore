@@ -27,7 +27,6 @@ internal class QueryBuilder(private val client: AppClient) {
     private var params: String? = null
     private var poToken: String? = null
     private var signatureTimestamp: Int? = null
-    private val isWebEmbedded: Boolean = client == AppClient.WEB_EMBED
     private var isGeoFixEnabled: Boolean = false
 
     fun setType(type: PostDataType) = apply { this.type = type }
@@ -139,7 +138,7 @@ internal class QueryBuilder(private val client: AppClient) {
     }
 
     private fun createWebEmbeddedChunk(): String {
-        return if (isWebEmbedded)
+        return if (client.isEmbedded)
             """
                 "thirdParty": {
                     "embedUrl": "https://www.youtube.com/embed/${requireNotNull(videoId)}"
@@ -174,7 +173,7 @@ internal class QueryBuilder(private val client: AppClient) {
                     ${createVideoIdChunk()}
                     ${createCPNChunk()}
                 """
-        return if (client.isReelPlayer)
+        return if (client.isReelClient)
             """
                 "playerRequest": {
                     $data
@@ -247,17 +246,8 @@ internal class QueryBuilder(private val client: AppClient) {
     }
 
     private fun createTimestampChunk(): String {
-        // adPlaybackContext https://github.com/yt-dlp/yt-dlp/commit/ff6f94041aeee19c5559e1c1cd693960a1c1dd14
         // isInlinePlaybackNoAd https://iter.ca/post/yt-adblock/
-        //     "playbackContext": {
-        //        "adPlaybackContext": {
-        //            "pyv": true,
-        //            "adType": "AD_TYPE_INSTREAM"
-        //        },
-        //        "contentPlaybackContext": {
-        //            "isInlinePlaybackNoAd": true,
-        //        }
-        //    },
+        // According to someone in the YouTube.js Discord server, setting supportXhr to false brings the URLs back for TV (matrix chat)
         return signatureTimestamp?.let {
             """
                 "playbackContext": {
@@ -269,7 +259,7 @@ internal class QueryBuilder(private val client: AppClient) {
                     },
                     "devicePlaybackCapabilities": {
                         "supportsVp9Encoding": true,
-                        "supportXhr": ${ !Helpers.equalsAny(client, AppClient.TV, AppClient.TV_SIMPLY) }
+                        "supportXhr": ${!client.isTVClient}
                     }
                 },
             """
