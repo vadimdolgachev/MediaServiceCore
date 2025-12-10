@@ -45,6 +45,7 @@ android {
         stbeta {}
         ststable {}
         stfdroid {}
+        stbolshoetv {}
     }
 }
 
@@ -93,6 +94,7 @@ dependencies {
     stbetaImplementation project(':j2v8')
     ststableImplementation project(':j2v8')
     stfdroidImplementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
+    stbolshoetvImplementation project(':j2v8')
 
     // Add kotlin support libs
     implementation 'androidx.core:core-ktx:' + kotlinCoreXVersion
